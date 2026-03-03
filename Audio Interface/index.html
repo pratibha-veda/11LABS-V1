@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Generator | ElevenLabs Voice Studio</title>
+    <meta name="description" content="Generate professional voiceovers from scripts using ElevenLabs AI voices">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🎙️</span>
+                    <div class="logo-text">
+                        <h1>Audio Generator</h1>
+                        <p class="subtitle">Generate voiceovers from scripts using ElevenLabs</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- API Settings Panel -->
+            <section class="card api-settings">
+                <div class="card-header collapsible" id="apiSettingsToggle">
+                    <div class="card-title">
+                        <span class="card-icon">⚙️</span>
+                        <h2>API Settings</h2>
+                    </div>
+                    <button class="collapse-btn" aria-label="Toggle API settings">
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="card-body" id="apiSettingsBody">
+                    <div class="api-key-input-group">
+                        <label for="apiKey">ElevenLabs API Key</label>
+                        <div class="input-with-button">
+                            <input type="password" id="apiKey" placeholder="Enter your API key..." autocomplete="off">
+                            <button type="button" class="btn btn-icon" id="toggleApiKeyVisibility"
+                                aria-label="Toggle visibility">
+                                <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                            <button type="button" class="btn btn-primary" id="saveApiKey">Save</button>
+                        </div>
+                        <p class="help-text">Get your API key from <a href="https://elevenlabs.io" target="_blank"
+                                rel="noopener">elevenlabs.io</a></p>
+                    </div>
+                    <div class="api-status" id="apiStatus">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Not configured</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Voice Management Section -->
+            <section class="card voice-management">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📢</span>
+                        <h2>Saved Voices</h2>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="voice-controls">
+                        <div class="select-wrapper">
+                            <select id="voiceSelect" class="voice-select">
+                                <option value="">Select Voice...</option>
+                            </select>
+                            <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="addVoiceBtn">
+                            <span class="btn-icon">+</span>
+                            Add New Voice
+                        </button>
+                    </div>
+                    <div class="selected-voice-info" id="selectedVoiceInfo" style="display: none;">
+                        <div class="voice-details">
+                            <span class="voice-name" id="selectedVoiceName"></span>
+                            <span class="voice-tag">ElevenLabs</span>
+                        </div>
+                        <div class="voice-meta" id="selectedVoiceMeta"></div>
+                        <div class="voice-actions">
+                            <button type="button" class="btn btn-text btn-primary" id="editVoiceBtn">Edit Voice</button>
+                            <button type="button" class="btn btn-text btn-danger" id="deleteVoiceBtn">Delete
+                                Voice</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Script Input Section -->
+            <section class="card script-input">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">📝</span>
+                        <h2>Your Script</h2>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="textarea-wrapper">
+                        <textarea id="scriptText" placeholder="Paste or write your script here..." rows="8"></textarea>
+                        <div class="textarea-footer">
+                            <span class="char-count">
+                                <span id="charCount">0</span> characters
+                            </span>
+                            <span class="duration-estimate">
+                                Est. Duration: <span id="durationEstimate">~0s</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Audio Settings Panel -->
+            <section class="card audio-settings">
+                <div class="card-header collapsible" id="audioSettingsToggle">
+                    <div class="card-title">
+                        <span class="card-icon">🎚️</span>
+                        <h2>Voice Settings</h2>
+                    </div>
+                    <button class="collapse-btn" aria-label="Toggle voice settings">
+                        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="card-body" id="audioSettingsBody">
+                    <div class="settings-grid">
+                        <div class="setting-item speed-setting">
+                            <div class="setting-header">
+                                <label for="speedSlider">Speed</label>
+                                <span class="setting-value" id="speedValue">1.00x</span>
+                            </div>
+                            <input type="range" id="speedSlider" min="0.7" max="1.2" step="0.05" value="1">
+                            <div class="setting-labels">
+                                <span>0.7x (Slower)</span>
+                                <span>1.2x (Faster)</span>
+                            </div>
+                            <div class="speed-presets">
+                                <button type="button" class="speed-preset" data-speed="0.75">0.75x</button>
+                                <button type="button" class="speed-preset" data-speed="0.85">0.85x</button>
+                                <button type="button" class="speed-preset" data-speed="1.00">1.0x</button>
+                                <button type="button" class="speed-preset" data-speed="1.10">1.1x</button>
+                                <button type="button" class="speed-preset" data-speed="1.20">1.2x</button>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-header">
+                                <label for="stabilitySlider">Stability</label>
+                                <span class="setting-value" id="stabilityValue">0.50</span>
+                            </div>
+                            <input type="range" id="stabilitySlider" min="0" max="1" step="0.05" value="0.5">
+                            <div class="setting-labels">
+                                <span>More Expressive</span>
+                                <span>More Stable</span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-header">
+                                <label for="claritySlider">Clarity + Similarity</label>
+                                <span class="setting-value" id="clarityValue">0.75</span>
+                            </div>
+                            <input type="range" id="claritySlider" min="0" max="1" step="0.05" value="0.75">
+                            <div class="setting-labels">
+                                <span>Low</span>
+                                <span>High</span>
+                            </div>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-header">
+                                <label for="styleSlider">Style Exaggeration</label>
+                                <span class="setting-value" id="styleValue">0.00</span>
+                            </div>
+                            <input type="range" id="styleSlider" min="0" max="1" step="0.05" value="0">
+                            <div class="setting-labels">
+                                <span>None</span>
+                                <span>Exaggerated</span>
+                            </div>
+                        </div>
+                        <div class="setting-item emotion-setting">
+                            <div class="setting-header">
+                                <label for="emotionSelect">Emotion / Tone</label>
+                            </div>
+                            <div class="select-wrapper">
+                                <select id="emotionSelect" class="emotion-select">
+                                    <option value="">Manual (Use Sliders)</option>
+                                    <option value="Neutral">Neutral</option>
+                                    <option value="Calm">Calm / Soothing</option>
+                                    <option value="Devotional">Devotional / Reverent</option>
+                                    <option value="Warm">Warm / Friendly</option>
+                                    <option value="Energetic">Energetic / Excited</option>
+                                    <option value="Aggressive">Aggressive / Intense</option>
+                                    <option value="Sad">Sad / Melancholic</option>
+                                    <option value="Regal">Regal / Authoritative</option>
+                                </select>
+                                <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </div>
+                            <p class="setting-help">Select an emotion to auto-adjust stability and style</p>
+                        </div>
+                    </div>
+                    <div class="settings-toggles">
+                        <label class="toggle-item">
+                            <input type="checkbox" id="speakerBoostToggle" checked>
+                            <span class="toggle-label">Speaker Boost</span>
+                            <span class="toggle-help">Enhances voice clarity and presence</span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Language Mismatch Warning -->
+            <div class="language-warning" id="languageWarning" style="display: none;">
+                <span class="warning-icon">⚠️</span>
+                <span class="warning-text" id="languageWarningText">Script language may not match voice language</span>
+                <button type="button" class="dismiss-warning" id="dismissWarning" aria-label="Dismiss">×</button>
+            </div>
+
+            <!-- Generate Button -->
+            <div class="generate-section">
+                <div class="generate-actions">
+                    <button type="button" class="btn btn-preview" id="previewBtn" disabled>
+                        <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        <span>Preview</span>
+                    </button>
+                    <button type="button" class="btn btn-generate" id="generateBtn" disabled>
+                        <span class="btn-content">
+                            <svg class="btn-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            <span>Generate Audio</span>
+                        </span>
+                        <span class="btn-loading">
+                            <span class="spinner"></span>
+                            <span id="generateStatus">Generating...</span>
+                        </span>
+                    </button>
+                </div>
+                <p class="generate-help" id="generateHelp">Select a voice and enter script to generate</p>
+            </div>
+
+            <!-- Output Section -->
+            <section class="card output-section" id="outputSection" style="display: none;">
+                <div class="card-header">
+                    <div class="card-title">
+                        <span class="card-icon">🔊</span>
+                        <h2>Generated Audio</h2>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="audio-player" id="audioPlayer">
+                        <button type="button" class="play-btn" id="playPauseBtn" aria-label="Play/Pause">
+                            <svg class="play-icon" viewBox="0 0 24 24" fill="currentColor">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            <svg class="pause-icon" viewBox="0 0 24 24" fill="currentColor" style="display: none;">
+                                <rect x="6" y="4" width="4" height="16"></rect>
+                                <rect x="14" y="4" width="4" height="16"></rect>
+                            </svg>
+                        </button>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="progressBar">
+                                <div class="progress-fill" id="progressFill"></div>
+                                <div class="progress-handle" id="progressHandle"></div>
+                            </div>
+                            <div class="time-display">
+                                <span id="currentTime">0:00</span>
+                                <span>/</span>
+                                <span id="totalTime">0:00</span>
+                            </div>
+                        </div>
+                        <div class="volume-control">
+                            <button type="button" class="volume-btn" id="volumeBtn" aria-label="Mute/Unmute">
+                                <svg class="volume-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                                </svg>
+                            </button>
+                            <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1"
+                                class="volume-slider">
+                        </div>
+                    </div>
+                    <audio id="audioElement" style="display: none;"></audio>
+                    <div class="output-actions">
+                        <button type="button" class="btn btn-primary" id="downloadBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Download MP3
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="regenerateBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                            </svg>
+                            Regenerate
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="newScriptBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="12" y1="18" x2="12" y2="12"></line>
+                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                            </svg>
+                            New Script
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Add Voice Modal -->
+        <div class="modal-overlay" id="voiceModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3 id="modalTitle">Add New Voice</h3>
+                    <button type="button" class="modal-close" id="closeModal" aria-label="Close modal">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <form id="voiceForm" class="modal-body">
+                    <div class="form-group">
+                        <label for="voiceName">Voice Name <span class="required">*</span></label>
+                        <input type="text" id="voiceName" placeholder="e.g., Calm Mythology Narrator" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="voiceId">ElevenLabs Voice ID <span class="required">*</span></label>
+                        <input type="text" id="voiceId" placeholder="Enter the Voice ID from ElevenLabs" required>
+                        <p class="help-text">Find Voice IDs in your <a href="https://elevenlabs.io/voice-library"
+                                target="_blank" rel="noopener">ElevenLabs Voice Library</a></p>
+                        <div class="voice-tip" id="voiceTip" style="display: none;">
+                            <span class="tip-icon">💡</span>
+                            <span class="tip-text">For authentic Hindi accent, use a native Hindi voice from ElevenLabs
+                                Voice Library. Search for voices labeled as "Hindi" or with Indian accent.</span>
+                        </div>
+                    </div>
+
+                    <div class="form-section-title">Voice Characteristics</div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="voiceLanguage">Language</label>
+                            <div class="select-wrapper">
+                                <select id="voiceLanguage" class="form-select">
+                                    <option value="">Select Language...</option>
+                                    <option value="English">English</option>
+                                    <option value="English (US)">English (US)</option>
+                                    <option value="English (UK)">English (UK)</option>
+                                    <option value="English (AU)">English (Australian)</option>
+                                    <option value="Spanish">Spanish</option>
+                                    <option value="Spanish (Mexico)">Spanish (Mexico)</option>
+                                    <option value="French">French</option>
+                                    <option value="German">German</option>
+                                    <option value="Italian">Italian</option>
+                                    <option value="Portuguese">Portuguese</option>
+                                    <option value="Portuguese (BR)">Portuguese (Brazil)</option>
+                                    <option value="Dutch">Dutch</option>
+                                    <option value="Polish">Polish</option>
+                                    <option value="Russian">Russian</option>
+                                    <option value="Japanese">Japanese</option>
+                                    <option value="Chinese">Chinese (Mandarin)</option>
+                                    <option value="Korean">Korean</option>
+                                    <option value="Arabic">Arabic</option>
+                                    <option value="Hindi">Hindi (हिंदी)</option>
+                                    <option value="Hindi (Native)">Hindi (Native Speaker)</option>
+                                    <option value="Turkish">Turkish</option>
+                                    <option value="Vietnamese">Vietnamese</option>
+                                    <option value="Thai">Thai</option>
+                                    <option value="Indonesian">Indonesian</option>
+                                    <option value="Swedish">Swedish</option>
+                                    <option value="Norwegian">Norwegian</option>
+                                    <option value="Danish">Danish</option>
+                                    <option value="Finnish">Finnish</option>
+                                    <option value="Greek">Greek</option>
+                                    <option value="Hebrew">Hebrew</option>
+                                </select>
+                                <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="voiceAccent">Accent</label>
+                            <div class="select-wrapper">
+                                <select id="voiceAccent" class="form-select">
+                                    <option value="">Select Accent...</option>
+                                    <option value="Neutral">Neutral</option>
+                                    <option value="American">American</option>
+                                    <option value="British">British</option>
+                                    <option value="Australian">Australian</option>
+                                    <option value="Irish">Irish</option>
+                                    <option value="Scottish">Scottish</option>
+                                    <option value="Indian">Indian</option>
+                                    <option value="North Indian">North Indian Hindi</option>
+                                    <option value="Awadhi">Awadhi / Sanskritized Hindi</option>
+                                    <option value="South Indian">South Indian Hindi</option>
+                                    <option value="Southern US">Southern US</option>
+                                    <option value="New York">New York</option>
+                                    <option value="Midwestern">Midwestern</option>
+                                    <option value="Canadian">Canadian</option>
+                                    <option value="South African">South African</option>
+                                    <option value="Caribbean">Caribbean</option>
+                                    <option value="European">European</option>
+                                    <option value="Latin American">Latin American</option>
+                                    <option value="Middle Eastern">Middle Eastern</option>
+                                    <option value="Asian">Asian</option>
+                                </select>
+                                <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="voiceGender">Gender</label>
+                            <div class="select-wrapper">
+                                <select id="voiceGender" class="form-select">
+                                    <option value="">Select Gender...</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Non-binary">Non-binary</option>
+                                </select>
+                                <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="voiceAge">Age Range</label>
+                            <div class="select-wrapper">
+                                <select id="voiceAge" class="form-select">
+                                    <option value="">Select Age...</option>
+                                    <option value="Child">Child</option>
+                                    <option value="Young Adult">Young Adult (18-30)</option>
+                                    <option value="Adult">Adult (30-50)</option>
+                                    <option value="Middle Aged">Middle Aged (50-65)</option>
+                                    <option value="Senior">Senior (65+)</option>
+                                </select>
+                                <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section-title">Voice Style</div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="voiceTone">Tone</label>
+                            <div class="select-wrapper">
+                                <select id="voiceTone" class="form-select">
+                                    <option value="">Select Tone...</option>
+                                    <option value="Neutral">Neutral</option>
+                                    <option value="Warm">Warm</option>
+                                    <option value="Friendly">Friendly</option>
+                                    <option value="Professional">Professional</option>
+                                    <option value="Authoritative">Authoritative</option>
+                                    <option value="Calm">Calm / Soothing</option>
+                                    <option value="Energetic">Energetic</option>
+                                    <option value="Serious">Serious</option>
+                                    <option value="Playful">Playful</option>
+                                    <option value="Dramatic">Dramatic</option>
+                                    <option value="Mysterious">Mysterious</option>
+                                    <option value="Confident">Confident</option>
+                                </select>
+                                <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="voiceUseCase">Use Case</label>
+                            <div class="select-wrapper">
+                                <select id="voiceUseCase" class="form-select">
+                                    <option value="">Select Use Case...</option>
+                                    <option value="Narration">Narration / Storytelling</option>
+                                    <option value="Audiobook">Audiobook</option>
+                                    <option value="Podcast">Podcast</option>
+                                    <option value="Commercial">Commercial / Advertisement</option>
+                                    <option value="Documentary">Documentary</option>
+                                    <option value="E-Learning">E-Learning</option>
+                                    <option value="Meditation">Meditation / Relaxation</option>
+                                    <option value="Gaming">Gaming / Characters</option>
+                                    <option value="IVR">IVR / Phone Systems</option>
+                                    <option value="Trailer">Trailer / Promo</option>
+                                    <option value="News">News / Reporting</option>
+                                    <option value="Conversational">Conversational</option>
+                                </select>
+                                <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="6 9 12 15 18 9"></polyline>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="voiceNotes">Additional Notes</label>
+                        <textarea id="voiceNotes" rows="2"
+                            placeholder="e.g., Best for slow narration, mythology content, etc."></textarea>
+                    </div>
+                </form>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelVoice">Cancel</button>
+                    <button type="submit" form="voiceForm" class="btn btn-primary" id="saveVoice">Save Voice</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <script src="js/voice-manager.js"></script>
+    <script src="js/elevenlabs-api.js"></script>
+    <script src="js/voice-cleanup.js"></script>
+    <script src="js/audio-player.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
